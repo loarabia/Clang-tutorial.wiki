@@ -35,7 +35,7 @@ A hint for folks on Unix like systems who are pulling straight from SVN and not 
     # Note: You'll almost certainly need to run the next command under sudo
     make install
 
-**`make happiness`** will checkout the latest llvm and clang from svn,  build them, and run the resulting binaries through a test suite. The result of this command should look like:
+`make happiness` will checkout the latest llvm and clang from svn,  build them, and run the resulting binaries through a test suite. The result of this command should look like:
 
     Testing Time: 202.10s
       Expected Passes    : 9678
@@ -48,7 +48,7 @@ If there are any lines that say:
 
 or something like that, then run the command again, often times a fix will already be waiting and the last update just happened to miss it. Otherwise, check the [mailing lists](http://lists.cs.uiuc.edu/pipermail/cfe-dev/) as there may be a bug.
 
-**`make install`** will install the built libs, binaries, and include files.
+`make install` will install the built libs, binaries, and include files.
 
 ## Recommended reading to get some context if needed. ##
 
@@ -61,21 +61,21 @@ Pay attention to the first 3 chapters up to section 3.3 again.
 
 A front-end consists of multiple parts. First is usually a lexer, which converts the input from a stream of characters to a stream of tokens. For example, the input `while` is converted from the five characters ‘w’, ‘h’, ‘i’, ‘l’, and ‘e’ to the token `kw_while`. For performance reasons, clang does not have a separate preprocessor program, but does preprocessing while lexing.
 
-The **`Preprocessor`** class is the main interface to the lexer, and it’s a class you will need in almost every program that embeds clang. So, for starters, let’s try to create `Preprocessor` object. Our first program will not do anything useful, it only constructs a `Preprocessor` and exits again.
+The `Preprocessor` class is the main interface to the lexer, and it’s a class you will need in almost every program that embeds clang. So, for starters, let’s try to create `Preprocessor` object. Our first program will not do anything useful, it only constructs a `Preprocessor` and exits again.
 
-The constructor of **`Preprocessor`** takes no less than 6 arguments: A **`DiagnosticsEngine`** object, a **`LangOptions`** object, a **`TargetInfo`** object, a **`SourceManager`** object, a **`HeaderSearch`** object, and finally a **`Module Loader`** object. Let’s break down what those objects are good for, and how we can build them.
+The constructor of `Preprocessor` takes no less than 6 arguments: A `DiagnosticsEngine` object, a `LangOptions` object, a `TargetInfo` object, a `SourceManager` object, a `HeaderSearch` object, and finally a `Module Loader` object. Let’s break down what those objects are good for, and how we can build them.
 
-First is **`DiagnosticsEngine`**. This is used by clang to report errors and warnings to the user. A **`DiagnosticsEngine`** object can have a **`DiagnosticsConsumer`**, which is responsible for actually displaying the messages to the user. We will use clang’s built-in **`TextDiagnosticPrinter`** class, which writes errors and warnings to the console (it’s the same **`DiagnosticsConsumer`** that is used by the clang binary).
+First is `DiagnosticsEngine`. This is used by clang to report errors and warnings to the user. A `DiagnosticsEngine` object can have a `DiagnosticsConsumer`, which is responsible for actually displaying the messages to the user. We will use clang’s built-in `TextDiagnosticPrinter` class, which writes errors and warnings to the console (it’s the same `DiagnosticsConsumer` that is used by the clang binary).
 
-Next up is **`LangOptions`**. This class lets you configure if you’re compiling C or C++, and which language extensions you want to allow. Constructing this object is easy, as its constructor does not take any parameters.
+Next up is `LangOptions`. This class lets you configure if you’re compiling C or C++, and which language extensions you want to allow. Constructing this object is easy, as its constructor does not take any parameters.
 
-The **`TargetInfo`** is easy, too, but we need to call a factory method as the constructor is private. The factory method takes a “host triple” as parameter that defines the architecture clang should compile for, such as “i386-apple-darwin”. We will get and pass the default host triple (**`getDefaultTargetTriple()`**), which contains the host triple describing the machine llvm was compiled on. But in principle, you can use clang as a cross-compiler very easily, too. The TargetInfo object is required so that the preprocessor can add target-specific defines, for example `__APPLE__`. You need to delete this object at the end of the program.
+The `TargetInfo` is easy, too, but we need to call a factory method as the constructor is private. The factory method takes a “host triple” as parameter that defines the architecture clang should compile for, such as “i386-apple-darwin”. We will get and pass the default host triple (`getDefaultTargetTriple()`), which contains the host triple describing the machine llvm was compiled on. But in principle, you can use clang as a cross-compiler very easily, too. The TargetInfo object is required so that the preprocessor can add target-specific defines, for example `__APPLE__`. You need to delete this object at the end of the program.
 
-**`SourceManager`** is used by clang to load and cache source files. Its constructor takes a **`DiagnosticsEngine`** for errors and a **`FileManager`** which helps it manage files on disk and in cache.
+`SourceManager` is used by clang to load and cache source files. Its constructor takes a `DiagnosticsEngine` for errors and a `FileManager` which helps it manage files on disk and in cache.
 
-The constructor of **`HeaderSearch`** which also requires a **`DiagnosticsEngine`** for errors and a **`FileManager`** which helps it manage files on disk and in cache. HeaderSearch configures where clang looks for include files.
+The constructor of `HeaderSearch` which also requires a `DiagnosticsEngine` for errors and a `FileManager` which helps it manage files on disk and in cache. HeaderSearch configures where clang looks for include files.
 
-Finally, a **`ModuleLoader`** is an abstract class whose concrete implementation helps resolve module names. In this case, we'll create a **`CompilerInstance`** as the default **`ModuleLoader`**.
+Finally, a `ModuleLoader` is an abstract class whose concrete implementation helps resolve module names. In this case, we'll create a `CompilerInstance` as the default `ModuleLoader`.
 
 So, to build a Preprocessor object, the following code is required:
     clang::DiagnosticOptions diagnosticOptions;
@@ -117,4 +117,4 @@ _Note that this is quite verbose. Since we're using a CompilerInstance anyway, I
 
 ## Compiling ##
 
-Now that you've written your first tutorial, you need to compile it. To do that, use `llvm-config`. Pass it the `-fno-rtti` flag otherwise you'll get a link error. Also, pass it which backend libraries to use along with a list of clang libraries. See the checked-in **`makefile`** in the project.
+Now that you've written your first tutorial, you need to compile it. To do that, use `llvm-config`. Pass it the `-fno-rtti` flag otherwise you'll get a link error. Also, pass it which backend libraries to use along with a list of clang libraries. See the checked-in `makefile` in the project.
