@@ -173,3 +173,42 @@ After building, play around with it a bit. For example, here’s its output when
     eof ''
 
 You can also try feeding erroneous programs to tutorial2. As you’ll see, some errors are detected, while others are not (yet).
+
+## Tutorial 3: Include files ##
+
+If you feed something with an #include line into our program, chances are that it does not work. For example, if we feed it `testInclude`.c, we get an error:
+
+    testInclude.c:1:10: fatal error: 'stdio.h' file not found
+    #include <stdio.h>
+             ^
+
+We need to tell the preprocessor where it can find its header files, in particular the standard header files for your system.
+
+You add those paths via the `HeaderSearchOptions` which, via a set of flags and properties, tells the `HeaderSearch` object how to initialize its search paths or where else to look.
+
+To add the default system header paths to clang, you use the following code:
+
+    clang::HeaderSearchOptions headerSearchOptions;
+
+This creates a default `HeaderSearchOptions` object and tell the system to use default options for this system. This happens via a call to clang::ApplyHeaderSearchOptions which takes in the `LangOptions` and the `TargetInfo`. This is called as part of the call to `InitializePreprocessor` which we added to earlier tutorials.
+
+With this tiny change, `#include` directives that include system headers already work. See tutorial3.cpp for the complete program.
+
+    # . . . LOTS of output omitted
+    int 'int'
+    identifier 'main'
+    l_paren '('
+    r_paren ')'
+    l_brace '{'
+    identifier 'printf'
+    l_paren '('
+    string_literal '"Hello World\n"'
+    r_paren ')'
+    semi ';'
+    return 'return'
+    numeric_constant '0'
+    semi ';'
+    r_brace '}'
+    eof ''
+
+This actually outputs all the tokens found in the included file, so the output is quite long.
