@@ -119,3 +119,57 @@ _Note that this is quite verbose. Since we're using a CompilerInstance anyway, I
 ## Compiling ##
 
 Now that you've written your first tutorial, you need to compile it. To do that, use `llvm-config`. Pass it the `-fno-rtti` flag otherwise you'll get a link error. Also, pass it which backend libraries to use along with a list of clang libraries. See the checked-in `makefile` in the project.
+
+## Tutorial 2: Processing a file ##
+
+Right now, our program is not very interesting, as it does not do anything yet. We want to change it so that it feeds C files into the preprocessor object. To add an input file to the preprocessor, we call:
+
+    const clang::FileEntry *pFile = fileManager.getFile("test.c");
+    sourceManager.createMainFileID(pFile);
+    preprocessor.EnterMainSourceFile();
+
+This three lines collectively create a file id for the input file and stores it as the “main file” in the SourceManager object, tells the preprocessor to enter the SourceManager’s main file into its file list, and  does some other setup stuff (such as creating a buffer with predefines), too.
+
+Now that a source file is added, we can ask the preprocessor to preprocess it and read the preprocessed input tokens:
+
+    clang::Token token;
+    do {
+        preprocessor.Lex(token);
+        if( pDiagnosticsEngine->hasErrorOccurred())
+        {
+            break;
+        }
+        preprocessor.DumpToken(token);
+        std::cerr << std::endl;
+    } while( token.isNot(clang::tok::eof));
+
+See tutorial2.cpp for the complete program. Note that this is a very complete preprocessor, it handles all kinds of corner cases correctly already. It also strips comments. The program can be compiled exactly like tutorial1.
+
+After building, play around with it a bit. For example, here’s its output when test.c is given as an input file:
+
+    int 'int'
+    identifier 'i'
+    equal '='
+    numeric_constant '4'
+    semi ';'
+    extern 'extern'
+    int 'int'
+    identifier 'j'
+    semi ';'
+    int 'int'
+    identifier 'main'
+    l_paren '('
+    r_paren ')'
+    l_brace '{'
+    identifier 'printf'
+    l_paren '('
+    string_literal '"Hello World\n"'
+    r_paren ')'
+    semi ';'
+    return 'return'
+    numeric_constant '0'
+    semi ';'
+    r_brace '}'
+    eof ''
+
+You can also try feeding erroneous programs to tutorial2. As you’ll see, some errors are detected, while others are not (yet).
