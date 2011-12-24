@@ -176,7 +176,7 @@ You can also try feeding erroneous programs to tutorial2. As you’ll see, some 
 
 ## Tutorial 3: Include files ##
 
-If you feed something with an #include line into our program, chances are that it does not work. For example, if we feed it `testInclude`.c, we get an error:
+If you feed something with an #include line into our program, chances are that it does not work. For example, if we feed it `testInclude.c`, we get an error:
 
     testInclude.c:1:10: fatal error: 'stdio.h' file not found
     #include <stdio.h>
@@ -190,7 +190,7 @@ To add the default system header paths to clang, you use the following code:
 
     clang::HeaderSearchOptions headerSearchOptions;
 
-This creates a default `HeaderSearchOptions` object and tell the system to use default options for this system. This happens via a call to clang::ApplyHeaderSearchOptions which takes in the `LangOptions` and the `TargetInfo`. This is called as part of the call to `InitializePreprocessor` which we added to earlier tutorials.
+This creates a default `HeaderSearchOptions` object and tells the system to use default options for this system. This happens via a call to clang::ApplyHeaderSearchOptions which takes in the `LangOptions` and the `TargetInfo`. This is called as part of the call to `InitializePreprocessor` which we added to earlier tutorials.
 
 With this tiny change, `#include` directives that include system headers already work. See tutorial3.cpp for the complete program.
 
