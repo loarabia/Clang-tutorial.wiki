@@ -213,7 +213,7 @@ With this tiny change, `#include` directives that include system headers already
 
 This actually outputs all the tokens found in the included file, so the output is quite long.
 
-# Tutorial 4: Parsing the file #
+## Tutorial 4: Parsing the file ##
 The preprocessor gives us a stream of tokens. We could now write a parser that parses that token stream into an AST. Luckily, clang can do this for us. 
 
 So, how does clang’s parsing work? There is a call to clang::ParseAST which takes in the configured Preprocessor object, an ASTConsumer, and an ASTContext. The ASTConsumer has virtuals for high level parsing constructs while the ASTContext holds onto long lived AST elements like types and declarations for semantic analysis.
