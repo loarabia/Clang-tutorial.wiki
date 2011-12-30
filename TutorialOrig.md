@@ -212,3 +212,55 @@ With this tiny change, `#include` directives that include system headers already
     eof ''
 
 This actually outputs all the tokens found in the included file, so the output is quite long.
+
+# Tutorial 4: Parsing the file #
+The preprocessor gives us a stream of tokens. We could now write a parser that parses that token stream into an AST. Luckily, clang can do this for us. 
+
+So, how does clang’s parsing work? There is a call to clang::ParseAST which takes in the configured Preprocessor object, an ASTConsumer, and an ASTContext. The ASTConsumer has virtuals for high level parsing constructs while the ASTContext holds onto long lived AST elements like types and declarations for semantic analysis.
+
+To call ParseAST, we have to build a number of objects.
+
+    const clang::TargetInfo &targetInfo = *pTargetInfo;
+    
+    clang::IdentifierTable identifierTable(languageOptions);
+    clang::SelectorTable selectorTable;
+    
+    clang::Builtin::Context builtinContext;
+    builtinContext.InitializeTarget(targetInfo);
+    clang::ASTContext astContext(
+        languageOptions,
+        sourceManager,
+        pTargetInfo,
+        identifierTable,
+        selectorTable,
+        builtinContext,
+        0 /* size_reserve*/);
+    clang::ASTConsumer astConsumer;
+    
+    clang::Sema sema(
+        preprocessor,
+        astContext,
+        astConsumer);
+
+
+After creating these new objects to hold state (or in the case of the ASTConsumer, in the near future to help us parse a file), we need to invoke the actual parser.
+
+    clang::ParseAST(preprocessor, &astConsumer, astContext); 
+
+Finally, to show we've actually done something, let's print out statistics on the Identifier Table.
+
+    identifierTable.PrintStats();
+
+Your output should look something like this:
+
+    *** Identifier Table Stats:
+    # Identifiers:   91
+    # Empty Buckets: 8101
+    Hash density (#identifiers per bucket): 0.011108
+    Ave identifier length: 8.483516
+    Max identifier length: 28
+    
+    Number of memory regions: 1
+    Bytes used: 3047
+    Bytes allocated: 4096
+    Bytes wasted: 1049 (includes alignment, etc)
