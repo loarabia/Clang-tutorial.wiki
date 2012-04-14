@@ -264,3 +264,58 @@ Your output should look something like this:
     Bytes used: 3047
     Bytes allocated: 4096
     Bytes wasted: 1049 (includes alignment, etc)
+
+## Tutorial 5 and 6: Doing something interesting, via semantic analysis with Clang ##
+The original tutorials used the parser directly here to perform semantic analysis. The technique used is no longer exposed through clang's public APIs and instead you should now use Semantic analysis as tutorial 6 did.
+
+By now, we can do some actual analysis of the input code. Remember, we want to write a program that lists information about global variables. Finding all globals in a program is a good start. In order to do that, we will create an ASTConsumer which acts on TopLevelDeclarations. So what then is a Declaration?
+
+Here are some examples of Declarations
+
+    const unsigned long int b;  // b is just a constant
+    int *i;  // declares (and defines) a pointer-to-int variable
+    extern int a;  //declares an int variable
+    void printf(const char* c, ...);  // a function prototype
+    typedef unsigned int u32;  // a typedef
+    struct { int a } t;  // a variable that has an anonymous struct as type
+    char *(*(**foo [][8])())[];  // ...wtf? see below :-)
+
+A declaration has very roughly two parts: the declared type on the left (e.g. const unsigned long int or struct { int a }) and a list of “modifiers” and the variable name itself on the right (e.g. b, *i, or *(*(**foo [][8])())[]). The part on the left is represented by a DeclSpec in clang, the (potentially complex) part on the right is a list of DeclaratorChunks. A DeclaratorChunk has a Kind that can be one of Pointer, Reference, Array, or Function.
+
+To differentiate these various types of declarations cannot be done just by a Parser, the Compiler must perform some Semantic Analysis. We gain access to the results of Semantic Analysis by making our own ASTConsumer. The method we want to override is HandleTopLevelDecl(), which is called (surprise!) for every top-level declaration. The method gets passed a Decl object, which is the AST class used for declarations.
+
+We want to handle only VarDecls, and only those that are global and not extern. This yields
+
+    virtual bool HandleTopLevelDecl( clang::DeclGroupRef d)
+    {
+        static int count = 0;
+        clang::DeclGroupRef::iterator it;
+        for( it = d.begin(); it != d.end(); it++)
+        {
+            count++;
+            clang::VarDecl *vd = llvm::dyn_cast<clang::VarDecl>(*it);
+            if(!vd)
+            {
+                continue;
+            }
+            std::cout << vd << std::endl;
+            if( vd->isFileVarDecl() && vd->hasExternalStorage() )
+            {
+                std::cerr << "Read top-level variable decl: '";
+                std::cerr << vd->getDeclName().getAsString() ;
+                std::cerr << std::endl;
+            }
+        }
+        return true;
+    }
+
+After building and running, Tutorial 6 now gives us:
+
+    Read top-level variable decl: 'a
+    Read top-level variable decl: 'a
+    Read top-level variable decl: 'b
+    Read top-level variable decl: 'c
+    Read top-level variable decl: 'funcp
+    Read top-level variable decl: 'fp2
+    Read top-level variable decl: 'fp3
+    Read top-level variable decl: 't
