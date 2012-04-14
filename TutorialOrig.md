@@ -280,6 +280,8 @@ Here are some examples of Declarations
     struct { int a } t;  // a variable that has an anonymous struct as type
     char *(*(**foo [][8])())[];  // ...wtf? see below :-)
 
+Reading declarations can be tricky and [this](http://eli.thegreenplace.net/2008/07/18/reading-c-type-declarations/) has good technique for reading them.
+
 A declaration has very roughly two parts: the declared type on the left (e.g. const unsigned long int or struct { int a }) and a list of “modifiers” and the variable name itself on the right (e.g. b, *i, or *(*(**foo [][8])())[]). The part on the left is represented by a DeclSpec in clang, the (potentially complex) part on the right is a list of DeclaratorChunks. A DeclaratorChunk has a Kind that can be one of Pointer, Reference, Array, or Function.
 
 To differentiate these various types of declarations cannot be done just by a Parser, the Compiler must perform some Semantic Analysis. We gain access to the results of Semantic Analysis by making our own ASTConsumer. The method we want to override is HandleTopLevelDecl(), which is called (surprise!) for every top-level declaration. The method gets passed a Decl object, which is the AST class used for declarations.
