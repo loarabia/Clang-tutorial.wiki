@@ -62,7 +62,7 @@ Pay attention to the first 3 chapters up to section 3.3 again.
 
 A front-end consists of multiple parts. First is usually a lexer, which converts the input from a stream of characters to a stream of tokens. For example, the input `while` is converted from the five characters ‘w’, ‘h’, ‘i’, ‘l’, and ‘e’ to the token `kw_while`. For performance reasons, clang does not have a separate preprocessor program, but does preprocessing while lexing.
 
-The `Preprocessor` class is the main interface to the lexer, and it’s a class you will need in almost every program that embeds clang. So, for starters, let’s try to create `Preprocessor` object. Our first program will not do anything useful, it only constructs a `Preprocessor` and exits.
+The `Preprocessor` class is the main interface to the lexer, and it’s a class you will need in almost every program that embeds clang. So, for starters, let’s try to create `Preprocessor` object. Our first program will not do anything useful, it only constructs a `Preprocessor` and exits again.
 
 The constructor of `Preprocessor` takes no less than 6 arguments: A `DiagnosticsEngine` object, a `LangOptions` object, a `TargetInfo` object, a `SourceManager` object, a `HeaderSearch` object, and finally a `Module Loader` object. Let’s break down what those objects are good for, and how we can build them.
 
