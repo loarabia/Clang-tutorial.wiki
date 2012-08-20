@@ -79,6 +79,7 @@ The constructor of `HeaderSearch` which also requires a `DiagnosticsEngine` for 
 Finally, a `ModuleLoader` is an abstract class whose concrete implementation helps resolve module names. In this case, we'll create a `CompilerInstance` as the default `ModuleLoader`.
 
 So, to build a Preprocessor object, the following code is required:
+
     clang::DiagnosticOptions diagnosticOptions;
     clang::TextDiagnosticPrinter *pTextDiagnosticPrinter =
         new clang::TextDiagnosticPrinter(
