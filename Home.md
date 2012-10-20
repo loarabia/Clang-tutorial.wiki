@@ -7,6 +7,7 @@ Welcome to the Clang-tutorial wiki!
 3. [Clang Internals](http://clang.llvm.org/docs/InternalsManual.html)
 4. [LLVM CommandLine](http://llvm.org/docs/CommandLine.html)
 5. [LLVM Programmers Manual](http://llvm.org/docs/ProgrammersManual.html)
+6. [Clang tooling options](http://clang.llvm.org/docs/Tooling.html)
 
 ## Tips and Tricks ##
 1. [Debugging Clang](http://loarabia.tumblr.com/post/1189013195): Clang's driver spawns a new copy of itself. So start debugging the main process, then in a new terminal call `gdb --wait clang`. Note also that even if you're debugging clang++, it calls back into clang so its still `gdb --wait clang`. (_Note: I've had issues on OS X 10.7.2 getting this technique to work -- see the [alternative](https://github.com/loarabia/Clang-tutorial/wiki/Alternative-Debugging-Technique) below_)
