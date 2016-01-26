@@ -303,7 +303,7 @@ We want to handle only VarDecls, and only those that are global and not extern. 
                 continue;
             }
             std::cout << vd << std::endl;
-            if( vd->isFileVarDecl() && vd->hasExternalStorage() )
+            if( vd->isFileVarDecl() && !vd->hasExternalStorage() )
             {
                 std::cerr << "Read top-level variable decl: '";
                 std::cerr << vd->getDeclName().getAsString() ;
